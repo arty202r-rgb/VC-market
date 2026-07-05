@@ -1,0 +1,1284 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VC — Next-Gen Graphics Marketplace</title>
+    <style>
+        :root {
+            --bg-main: #0a0c10;
+            --bg-card: #121620;
+            --bg-card-hover: #1a1f2c;
+            --border-color: #242b3d;
+            --accent-primary: #8b5cf6;
+            --accent-primary-hover: #a78bfa;
+            --accent-success: #10b981;
+            --accent-premium: #f59e0b;
+            --text-main: #f1f5f9;
+            --text-muted: #94a3b8;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            transition: all 0.25s ease;
+        }
+
+        body {
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            line-height: 1.5;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        header {
+            background-color: rgba(18, 22, 32, 0.8);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border-color);
+            padding: 15px 0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-flex {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 28px;
+            font-weight: 900;
+            color: #fff;
+            text-decoration: none;
+            letter-spacing: 2px;
+            background: linear-gradient(135deg, #fff, var(--accent-primary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            cursor: pointer;
+        }
+
+        nav {
+            display: flex;
+            align-items: center;
+            gap: 25px;
+        }
+
+        nav a {
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        nav a:hover {
+            color: #fff;
+            text-shadow: 0 0 10px rgba(139, 92, 246, 0.5);
+        }
+
+        .nav-avatar-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            border: 2px solid var(--accent-primary);
+            object-fit: cover;
+            cursor: pointer;
+            display: none;
+            box-shadow: 0 0 15px rgba(139, 92, 246, 0.3);
+        }
+
+        .auth-nav-btn {
+            background: linear-gradient(135deg, var(--accent-primary), #6d28d9);
+            color: #fff !important;
+            padding: 8px 18px;
+            font-weight: 600;
+            border-radius: 8px;
+            box-shadow: 0 4px 14px rgba(139, 92, 246, 0.4);
+        }
+
+        .auth-nav-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(139, 92, 246, 0.6);
+        }
+
+        .page-screen {
+            display: none;
+            animation: fadeIn 0.4s ease-in-out;
+        }
+
+        .page-screen.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .hero {
+            background: radial-gradient(circle at top right, rgba(139, 92, 246, 0.15), transparent), var(--bg-card);
+            border: 1px solid var(--border-color);
+            padding: 60px 30px;
+            text-align: center;
+            margin-bottom: 30px;
+            border-radius: 16px;
+            margin-top: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+        }
+
+        .hero h1 {
+            font-size: 46px;
+            color: #fff;
+            margin-bottom: 15px;
+            font-weight: 800;
+            letter-spacing: -1px;
+        }
+
+        .hero p {
+            font-size: 18px;
+            color: var(--text-muted);
+            max-width: 700px;
+            margin: 0 auto 40px auto;
+        }
+
+        .services-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+        }
+
+        .service-card {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            padding: 25px;
+            border-radius: 12px;
+            text-align: left;
+        }
+
+        .service-card:hover {
+            background: rgba(255, 255, 255, 0.04);
+            border-color: var(--accent-primary);
+            transform: translateY(-4px);
+        }
+
+        .service-card h3 {
+            font-size: 20px;
+            margin-bottom: 10px;
+            color: #fff;
+        }
+
+        .service-card p {
+            font-size: 14px;
+            color: var(--text-muted);
+            margin-bottom: 20px;
+        }
+
+        .service-price {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--accent-success);
+        }
+
+        .smart-panel {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-color);
+            padding: 25px;
+            margin: 30px 0;
+            border-radius: 16px;
+        }
+
+        .smart-panel h2 {
+            font-size: 22px;
+            margin-bottom: 20px;
+            font-weight: 700;
+        }
+
+        .calc-box {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .calc-select, .calc-input {
+            font-size: 16px;
+            padding: 12px 16px;
+            border: 1px solid var(--border-color);
+            background: var(--bg-main);
+            color: #fff;
+            border-radius: 10px;
+            outline: none;
+        }
+
+        .calc-result {
+            font-size: 20px;
+            font-weight: 700;
+            color: #fff;
+            margin-left: auto;
+            padding: 10px 25px;
+            background: rgba(16, 185, 129, 0.1);
+            border: 1px solid var(--accent-success);
+            border-radius: 10px;
+        }
+
+        .search-container {
+            margin-bottom: 25px;
+        }
+
+        .search-input {
+            width: 100%;
+            font-size: 16px;
+            padding: 16px 24px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            color: #fff;
+            border-radius: 12px;
+            outline: none;
+        }
+
+        .search-input:focus {
+            border-color: var(--accent-primary);
+            box-shadow: 0 0 15px rgba(139, 92, 246, 0.2);
+        }
+
+        .main-layout {
+            display: flex;
+            gap: 30px;
+            margin-bottom: 60px;
+        }
+
+        .content-area {
+            flex: 2;
+        }
+
+        .sidebar {
+            flex: 1;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            padding: 30px;
+            height: fit-content;
+            border-radius: 16px;
+        }
+
+        .section-title {
+            font-size: 24px;
+            margin-bottom: 20px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .section-title::before {
+            content: '';
+            display: inline-block;
+            width: 4px;
+            height: 24px;
+            background: var(--accent-primary);
+            border-radius: 2px;
+        }
+
+        .seller-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            padding: 20px;
+            margin-bottom: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-radius: 14px;
+            cursor: pointer;
+        }
+
+        .seller-card:hover {
+            background: var(--bg-card-hover);
+            border-color: rgba(255,255,255,0.15);
+            transform: translateX(4px);
+        }
+
+        .seller-card.creator-plus {
+            border: 1px solid rgba(245, 158, 11, 0.4);
+            background: linear-gradient(135deg, #121620, #241c0e);
+            box-shadow: 0 4px 20px rgba(245, 158, 11, 0.15);
+        }
+        
+        .seller-card.creator-plus:hover {
+            border-color: var(--accent-premium);
+        }
+
+        .seller-left {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .seller-avatar {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid var(--border-color);
+            background-color: var(--bg-main);
+        }
+
+        .seller-card.creator-plus .seller-avatar {
+            border-color: var(--accent-premium);
+        }
+
+        .seller-info h3 {
+            font-size: 18px;
+            color: #fff;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .badge-plus {
+            background: linear-gradient(135deg, var(--accent-premium), #d97706);
+            color: #000;
+            font-size: 11px;
+            font-weight: 800;
+            padding: 2px 8px;
+            border-radius: 6px;
+            text-transform: uppercase;
+        }
+
+        .seller-meta {
+            font-size: 14px;
+            color: var(--text-muted);
+            margin-top: 4px;
+        }
+
+        .seller-stats {
+            text-align: right;
+        }
+
+        .rating-badge {
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--accent-premium);
+            background: rgba(245, 158, 11, 0.1);
+            padding: 4px 10px;
+            border-radius: 6px;
+            display: inline-block;
+        }
+
+        .orders-count {
+            font-size: 13px;
+            color: var(--text-muted);
+            margin-top: 5px;
+        }
+
+        .profile-screen-layout {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            padding: 40px;
+            margin-top: 30px;
+            border-radius: 20px;
+        }
+
+        .profile-main-info {
+            display: flex;
+            gap: 40px;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 30px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .profile-large-avatar {
+            width: 140px;
+            height: 140px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid var(--accent-primary);
+            margin-bottom: 15px;
+        }
+
+        .upload-label {
+            display: inline-block;
+            background-color: rgba(255,255,255,0.05);
+            border: 1px solid var(--border-color);
+            color: #fff;
+            padding: 8px 16px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            border-radius: 8px;
+        }
+
+        .profile-bio-textarea {
+            width: 100%;
+            font-size: 15px;
+            padding: 14px;
+            border: 1px solid var(--border-color);
+            background: var(--bg-main);
+            color: #fff;
+            margin-top: 10px;
+            resize: vertical;
+            min-height: 100px;
+            border-radius: 10px;
+            outline: none;
+        }
+
+        .premium-status-box {
+            background: linear-gradient(90deg, rgba(245, 158, 11, 0.08), transparent);
+            border: 1px solid rgba(245, 158, 11, 0.2);
+            padding: 25px;
+            border-radius: 12px;
+            margin-top: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .chat-container {
+            display: flex;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            height: 650px;
+            margin-top: 30px;
+            border-radius: 16px;
+            overflow: hidden;
+        }
+
+        .chat-sidebar {
+            width: 320px;
+            border-right: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            background: rgba(0,0,0,0.15);
+        }
+
+        .chat-sidebar-header {
+            padding: 24px;
+            font-size: 18px;
+            font-weight: 700;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .dialogue-item {
+            padding: 15px 20px;
+            border-bottom: 1px solid rgba(255,255,255,0.02);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .dialogue-item:hover, .dialogue-item.active {
+            background: rgba(255,255,255,0.04);
+        }
+
+        .dialogue-avatar {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            object-fit: cover;
+            background: var(--bg-main);
+        }
+
+        .chat-main {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            background: var(--bg-card);
+        }
+
+        .chat-header {
+            padding: 20px 25px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .chat-messages {
+            flex: 1;
+            padding: 25px;
+            overflow-y: auto;
+            background: rgba(0,0,0,0.2);
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .msg {
+            max-width: 60%;
+            padding: 12px 18px;
+            border-radius: 14px;
+            font-size: 15px;
+        }
+
+        .msg.incoming {
+            background: var(--bg-main);
+            border: 1px solid var(--border-color);
+            align-self: flex-start;
+        }
+
+        .msg.outgoing {
+            background: var(--accent-primary);
+            color: #fff;
+            align-self: flex-end;
+        }
+
+        .msg.payment-status {
+            max-width: 90%;
+            background: rgba(139, 92, 246, 0.07);
+            border: 1px dashed var(--accent-primary);
+            color: #fff;
+            text-align: center;
+            align-self: center;
+            padding: 15px 25px;
+            border-radius: 12px;
+        }
+
+        .chat-input-area {
+            padding: 20px 25px;
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            gap: 15px;
+        }
+
+        .chat-input-area input {
+            flex: 1;
+            font-size: 16px;
+            padding: 12px 18px;
+            border: 1px solid var(--border-color);
+            background: var(--bg-main);
+            color: #fff;
+            border-radius: 10px;
+            outline: none;
+        }
+
+        .form-group {
+            margin-bottom: 18px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 14px;
+            margin-bottom: 6px;
+            color: var(--text-muted);
+        }
+
+        .form-control {
+            width: 100%;
+            font-size: 15px;
+            padding: 12px 16px;
+            border: 1px solid var(--border-color);
+            background: var(--bg-main);
+            color: #fff;
+            border-radius: 8px;
+            outline: none;
+        }
+
+        .btn-submit {
+            display: inline-block;
+            background-color: var(--accent-primary);
+            color: #fff;
+            border: none;
+            padding: 12px 24px;
+            font-size: 15px;
+            font-weight: 600;
+            border-radius: 10px;
+            cursor: pointer;
+            text-align: center;
+        }
+
+        .btn-submit:hover {
+            background-color: var(--accent-primary-hover);
+            transform: translateY(-1px);
+        }
+
+        .timer-badge {
+            font-size: 13px;
+            color: var(--text-muted);
+            margin-bottom: 10px;
+            display: block;
+            text-align: right;
+        }
+
+        .gpay-btn {
+            background-color: #fff;
+            color: #000;
+            border: none;
+            padding: 12px 24px;
+            font-size: 15px;
+            font-weight: 600;
+            border-radius: 10px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        .email-modal {
+            display: none;
+            position: fixed;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            padding: 35px;
+            z-index: 1000;
+            max-width: 480px;
+            width: 90%;
+            border-radius: 16px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.6);
+        }
+
+        .email-text {
+            background: var(--bg-main);
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 3px solid var(--accent-primary);
+            white-space: pre-line;
+            font-size: 15px;
+            margin-top: 15px;
+            color: var(--text-muted);
+        }
+
+        .overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(5, 7, 10, 0.8);
+            backdrop-filter: blur(8px);
+            z-index: 999;
+        }
+        
+        .currency-select {
+            padding: 5px 10px;
+            background: var(--bg-main);
+            border: 1px solid var(--border-color);
+            color: #fff;
+            border-radius: 6px;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="container header-flex">
+            <div class="logo" onclick="switchScreen('market')">VC</div>
+            <nav>
+                <a onclick="switchScreen('market')">Маркет</a>
+                <a onclick="switchScreen('chats')" id="nav-chats-btn" style="display:none;">Сообщения</a>
+                <select id="global-currency" class="currency-select" onchange="changeCurrency()">
+                    <option value="UAH">UAH (₴)</option>
+                    <option value="USD">USD ($)</option>
+                </select>
+                <a href="#account-section" class="auth-nav-btn" id="nav-auth-txt" onclick="switchScreen('market')">Вход</a>
+                <img src="" id="nav-avatar" class="nav-avatar-btn" onclick="switchScreen('profile')" alt="Профиль">
+            </nav>
+        </div>
+    </header>
+
+    <div class="container">
+
+        <!-- ЭКРАН МАРКЕТПЛЕЙСА -->
+        <section id="screen-market" class="page-screen active">
+            <div class="hero">
+                <h1>VC // Графика Нового Поколения</h1>
+                <p>Эксклюзивный дизайн, аватарки и превью напрямую от топовых исполнителей.</p>
+                
+                <div class="services-grid">
+                    <div class="service-card">
+                        <h3>Аватары</h3>
+                        <p>Индивидуальный стиль для соцсетей, игр и каналов.</p>
+                        <div class="service-price" id="price-av">от 150 грн</div>
+                    </div>
+                    <div class="service-card">
+                        <h3>Превью под видео</h3>
+                        <p>Высокий кликабельный CTR для ваших видеороликов.</p>
+                        <div class="service-price" id="price-pr">от 250 грн</div>
+                    </div>
+                    <div class="service-card">
+                        <h3>Водяные знаки</h3>
+                        <p>Стильная визуальная защита авторского контента.</p>
+                        <div class="service-price" id="price-wm">от 100 грн</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="smart-panel">
+                <h2>Калькулятор заказа:</h2>
+                <div class="calc-box">
+                    <select id="calc-type" class="calc-select" onchange="updateCalc()">
+                        <option value="150">Аватарка</option>
+                        <option value="250">Превью</option>
+                        <option value="100">Водяной знак</option>
+                    </select>
+                    <input type="number" id="calc-qty" class="calc-input" min="1" value="1" oninput="updateCalc()">
+                    <div class="calc-result">Итого: <span id="calc-total">150</span> <span class="curr-lbl">грн</span></div>
+                </div>
+            </div>
+
+            <div class="main-layout">
+                <div class="content-area">
+                    <h2 class="section-title">Исполнители VC</h2>
+                    <div class="search-container">
+                        <input type="text" id="search-bar" class="search-input" placeholder="Поиск исполнителя по имени..." oninput="filterSellers()">
+                    </div>
+                    <span class="timer-badge" id="auto-refresh-timer">Обновление каталога через: 05:00</span>
+                    <div id="sellers-list"></div>
+                </div>
+
+                <div class="sidebar" id="account-section">
+                    <h2 class="section-title" id="auth-title">Создать профиль</h2>
+                    <form id="reg-form" onsubmit="handleRegister(event)">
+                        <div class="form-group">
+                            <label>Ваш Никнейм</label>
+                            <input type="text" id="reg-name" class="form-control" required placeholder="Имя или Студия">
+                        </div>
+                        <div class="form-group">
+                            <label>Почта</label>
+                            <input type="email" id="reg-email" class="form-control" required placeholder="name@domain.com">
+                        </div>
+                        <div class="form-group">
+                            <label>Телефон</label>
+                            <input type="tel" id="reg-phone" class="form-control" required placeholder="+380...">
+                        </div>
+                        <div class="form-group">
+                            <label>Пароль</label>
+                            <input type="password" id="reg-pass1" class="form-control" required placeholder="••••••••">
+                        </div>
+                        <div class="form-group">
+                            <label>Повтор пароля</label>
+                            <input type="password" id="reg-pass2" class="form-control" required placeholder="••••••••">
+                        </div>
+                        <button type="submit" class="btn-submit" style="width:100%;">Зарегистрироваться</button>
+                    </form>
+                    <div id="sidebar-logged-in" style="display:none; text-align:center; padding:20px 0;">
+                        <p style="color:var(--accent-success); font-weight:700;">Вы успешно авторизованы!</p>
+                        <p style="color:var(--text-muted); font-size:14px; margin-top:10px;">Аватар в шапке откроет личный кабинет.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ЭКРАН ПРОФИЛЯ -->
+        <section id="screen-profile" class="page-screen">
+            <div class="profile-screen-layout">
+                <div class="profile-main-info">
+                    <div style="text-align:center;">
+                        <img src="" id="profile-large-img" class="profile-large-avatar" alt="Аватар"><br>
+                        <label for="avatar-file-input" class="upload-label">Изменить фото</label>
+                        <input type="file" id="avatar-file-input" accept="image/*" style="display:none;" onchange="uploadAvatar(event)">
+                    </div>
+                    
+                    <div style="flex:1; min-width:280px;">
+                        <h2 id="profile-display-name" style="font-size:28px; font-weight:700; margin-bottom:15px;">Имя</h2>
+                        <p style="color:var(--text-muted);"><b>Email:</b> <span id="profile-display-email">...</span></p>
+                        <p style="color:var(--text-muted); margin-bottom:20px;"><b>Телефон:</b> <span id="profile-display-phone">...</span></p>
+                        
+                        <div style="background:var(--bg-main); padding:20px; border-radius:12px; border:1px solid var(--border-color); margin-bottom:20px;">
+                            <label style="font-weight:600; color:#fff; display:block; margin-bottom:8px;">💳 Ваша карта для выплат:</label>
+                            <input type="text" id="author-card-input" class="form-control" placeholder="4874 0700..." oninput="saveCard()">
+                        </div>
+
+                        <label style="font-weight:600;">О себе / Описание услуг:</label>
+                        <textarea id="profile-bio" class="profile-bio-textarea" placeholder="Расскажите о своем опыте..." oninput="saveBio()"></textarea>
+                    </div>
+                </div>
+                
+                <div class="premium-status-box">
+                    <div>
+                        <span style="font-weight:800; color:var(--accent-premium); font-size:18px;">Привилегия Creator+</span>
+                        <p style="color:var(--text-muted); font-size:14px; margin-top:4px;" id="creator-status-desc">Статус не активен. Подключите VIP, чтобы закрепить свои услуги на самом верху каталога.</p>
+                    </div>
+                    <button id="buy-premium-btn" class="btn-submit" style="background:var(--accent-premium); color:#000;" onclick="openCreatorPaymentModal()">Активировать за <span id="prem-cost-val">199 грн</span></button>
+                </div>
+                
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-top:40px;">
+                    <span class="rating-badge">★ 5.0 Рейтинг</span>
+                    <button class="btn-submit" style="background:#ef4444;" onclick="logOut()">Выйти из системы</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ЭКРАН ЧАТОВ -->
+        <section id="screen-chats" class="page-screen">
+            <div class="chat-container">
+                <div class="chat-sidebar" id="chat-threads-list">
+                    <div class="chat-sidebar-header">Диалоги</div>
+                </div>
+                
+                <div class="chat-main">
+                    <div class="chat-header">
+                        <div class="seller-left">
+                            <img src="" id="chat-current-avatar" class="dialogue-avatar" alt="" style="display:none;">
+                            <h3 id="chat-current-name">Выберите чат</h3>
+                        </div>
+                        <button id="invoice-btn" class="btn-submit" style="padding:8px 16px; font-size:13px; display:none;" onclick="issueInvoice()">Выставить счет (Предоплата)</button>
+                    </div>
+                    
+                    <div class="chat-messages" id="chat-messages-box">
+                        <div style="color:var(--text-muted); text-align:center; margin-top:150px;" id="chat-welcome-text">У вас пока нет активных диалогов. Реальные заказчики появятся здесь, когда напишут вам.</div>
+                    </div>
+                    
+                    <div class="chat-input-area">
+                        <input type="text" id="chat-input-field" placeholder="Введите текст сообщения..." onkeydown="if(event.key==='Enter') sendMessage()">
+                        <button class="btn-submit" onclick="sendMessage()">Отправить</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </div>
+
+    <div class="overlay" id="overlay"></div>
+    
+    <div class="email-modal" id="email-modal">
+        <h3 style="color:var(--accent-primary); font-size:18px; margin-bottom:10px;">Системное уведомление</h3>
+        <div class="email-text" id="email-text-content"></div>
+        <button class="btn-submit" style="width:100%; margin-top:20px;" onclick="closeEmailModal()">Закрыть</button>
+    </div>
+
+    <!-- Модалка Предоплаты -->
+    <div class="email-modal" id="payment-modal">
+        <h3 style="color:var(--accent-premium); font-size:20px;">💳 Обязательный платеж</h3>
+        <p style="margin-top:10px; font-size:14px; color:var(--text-muted);"><b style="color:#ef4444;">Внимание: Дедлайн 6 часов!</b> Если транзакция не будет совершена в указанный срок, аккаунт автоматически блокируется.</p>
+        
+        <div style="margin:20px 0; background:var(--bg-main); padding:15px; border-radius:10px; border:1px solid var(--border-color);">
+            <p>Сумма к оплате: <b style="color:#fff;" id="payment-modal-amount">0</b> <span class="curr-lbl">грн</span></p>
+            <p style="font-size:13px; color:var(--text-muted); margin-top:5px;">Реквизиты автора: <br><span id="payment-modal-card" style="color:var(--accent-primary); font-family:monospace;">Не указана</span></p>
+        </div>
+
+        <button class="btn-submit" style="width:100%;" onclick="processOrderPayment('Card')">Оплатить картой</button>
+        <button class="gpay-btn" style="width:100%;" onclick="processOrderPayment('Google Pay')">Оплатить через Google Pay</button>
+        <button class="btn-submit" style="background:transparent; color:var(--text-muted); width:100%; margin-top:10px;" onclick="closePaymentModal()">Отмена</button>
+    </div>
+
+    <!-- Модалка Creator+ -->
+    <div class="email-modal" id="creator-payment-modal">
+        <h3 style="color:var(--accent-premium); font-size:20px;">🌟 Покупка Creator+</h3>
+        <p style="margin-top:10px; font-size:14px; color:var(--text-muted);">Стоимость услуги составляет <b id="prem-modal-cost">199 грн</b>. Ваши карточки поднимутся на самый верх списка.</p>
+        
+        <div style="margin:20px 0; background:rgba(245, 158, 11, 0.05); border:1px solid var(--accent-premium); padding:15px; border-radius:10px; font-size:13px; color:var(--accent-premium);">
+            Оплата переводится напрямую на единые реквизиты администратора платформы.
+        </div>
+
+        <button class="btn-submit" style="width:100%; background:var(--accent-premium); color:#000;" onclick="processCreatorPremium('Card')">Купить по Карте</button>
+        <button class="gpay-btn" style="width:100%;" onclick="processCreatorPremium('Google Pay')">Google Pay</button>
+        <button class="btn-submit" style="background:transparent; color:var(--text-muted); width:100%; margin-top:10px;" onclick="closeCreatorPaymentModal()">Отмена</button>
+    </div>
+
+    <script>
+        const ADMIN_CARD = "4874 0700 2006 5593"; 
+        let currentCurrency = "UAH";
+
+        const rates = { UAH: 1, USD: 0.025 }; 
+        const basePrices = { av: 150, pr: 250, wm: 100, prem: 199 };
+
+        const defaultAvatar = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='100' height='100'><rect width='100%' height='100%' fill='%23242b3d'/><text x='50%' y='55%' font-size='40' font-family='sans-serif' fill='%2394a3b8' text-anchor='middle'>👤</text></svg>";
+        
+        // БОТЫ УБРАНЫ. МАССИВ СЛУЖИТ ДЛЯ РЕАЛЬНЫХ ПРОФИЛЕЙ.
+        let initialSellers = [];
+        const chatStorage = {};
+
+        let currentActiveChatId = null;
+        let searchQuery = "";
+        let myProfileData = { name: "", email: "", phone: "", bio: "", avatar: defaultAvatar, creatorPlus: false, card: "" };
+        let isAuthorized = false;
+        
+        let timeLeft = 300; 
+        let timerInterval = null;
+        let activeInvoices = {}; 
+
+        function changeCurrency() {
+            currentCurrency = document.getElementById('global-currency').value;
+            const sign = currentCurrency === "UAH" ? "грн" : "$";
+            
+            document.querySelectorAll('.curr-lbl').forEach(el => el.innerText = sign);
+            
+            const mult = rates[currentCurrency];
+            document.getElementById('price-av').innerText = `от ${Math.round(basePrices.av * mult)} ${sign}`;
+            document.getElementById('price-pr').innerText = `от ${Math.round(basePrices.pr * mult)} ${sign}`;
+            document.getElementById('price-wm').innerText = `от ${Math.round(basePrices.wm * mult)} ${sign}`;
+            
+            document.getElementById('prem-cost-val').innerText = `${Math.round(basePrices.prem * mult)} ${sign}`;
+            document.getElementById('prem-modal-cost').innerText = `${Math.round(basePrices.prem * mult)} ${sign}`;
+
+            const select = document.getElementById('calc-type');
+            select.options[0].value = Math.round(150 * mult);
+            select.options[1].value = Math.round(250 * mult);
+            select.options[2].value = Math.round(100 * mult);
+
+            updateCalc();
+            renderSellers();
+        }
+
+        function switchScreen(screenId) {
+            document.querySelectorAll('.page-screen').forEach(screen => screen.classList.remove('active'));
+            document.getElementById('screen-' + screenId).classList.add('active');
+            if (screenId === 'chats') renderChatSidebar();
+        }
+
+        function renderSellers() {
+            const listContainer = document.getElementById('sellers-list');
+            listContainer.innerHTML = '';
+            
+            const sortedSellers = [...initialSellers].sort((a, b) => b.creatorPlus - a.creatorPlus);
+            const filteredSellers = sortedSellers.filter(seller => 
+                seller.name.toLowerCase().includes(searchQuery.toLowerCase())
+            );
+
+            if (filteredSellers.length === 0) {
+                listContainer.innerHTML = '<div style="color:var(--text-muted); text-align:center; padding:20px;">На маркетплейсе пока нет зарегистрированных исполнителей. Создайте профиль справа, чтобы стать первым!</div>';
+                return;
+            }
+
+            filteredSellers.forEach(seller => {
+                const card = document.createElement('div');
+                card.className = `seller-card ${seller.creatorPlus ? 'creator-plus' : ''}`;
+                card.onclick = () => openChatWithSeller(seller.id);
+                
+                card.innerHTML = `
+                    <div class="seller-left">
+                        <img src="${seller.avatar}" class="seller-avatar" alt="">
+                        <div class="seller-info">
+                            <h3>
+                                ${seller.name} 
+                                ${seller.creatorPlus ? '<span class="badge-plus">Creator+</span>' : ''}
+                            </h3>
+                            <div class="seller-meta">
+                                <span><b>Регион:</b> ${seller.region}</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="seller-stats">
+                        <span class="rating-badge">${seller.rating} ★</span>
+                        <div class="orders-count">Заказов: ${seller.orders}</div>
+                    </div>
+                `;
+                listContainer.appendChild(card);
+            });
+        }
+
+        function filterSellers() {
+            searchQuery = document.getElementById('search-bar').value;
+            renderSellers();
+        }
+
+        function startAutoRefreshTimer() {
+            if (timerInterval) clearInterval(timerInterval);
+            timeLeft = 300; 
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                let minutes = Math.floor(timeLeft / 60);
+                let seconds = timeLeft % 60;
+                minutes = minutes < 10 ? '0' + minutes : minutes;
+                seconds = seconds < 10 ? '0' + seconds : seconds;
+                
+                document.getElementById('auto-refresh-timer').innerText = `Обновление каталога через: ${minutes}:${seconds}`;
+                if (timeLeft <= 0) { timeLeft = 300; renderSellers(); }
+            }, 1000);
+        }
+
+        function saveCard() {
+            myProfileData.card = document.getElementById('author-card-input').value;
+            const myIndex = initialSellers.findIndex(s => s.id === "my_acc");
+            if(myIndex !== -1) initialSellers[myIndex].card = myProfileData.card;
+        }
+
+        function openCreatorPaymentModal() {
+            if(!isAuthorized) { alert("Сначала зарегистрируйтесь!"); return; }
+            document.getElementById('overlay').style.display = 'block';
+            document.getElementById('creator-payment-modal').style.display = 'block';
+        }
+
+        function closeCreatorPaymentModal() {
+            document.getElementById('overlay').style.display = 'none';
+            document.getElementById('creator-payment-modal').style.display = 'none';
+        }
+
+        function processCreatorPremium(method) {
+            const cost = currentCurrency === "UAH" ? "199 грн" : "5 $";
+            alert(`[Транзакция] ${method} успешен.\nСредства отправлены на админ-карту: ${ADMIN_CARD}`);
+            
+            myProfileData.creatorPlus = true;
+            document.getElementById('creator-status-desc').innerText = "VIP Статус АКТИВИРОВАН! Профиль закреплен на вершине маркетплейса VC.";
+            document.getElementById('buy-premium-btn').style.display = 'none';
+            
+            const myIndex = initialSellers.findIndex(s => s.id === "my_acc");
+            if(myIndex !== -1) initialSellers[myIndex].creatorPlus = true;
+            
+            renderSellers();
+            closeCreatorPaymentModal();
+        }
+
+        function issueInvoice() {
+            const sign = currentCurrency === "UAH" ? "грн" : "$";
+            const amount = prompt(`Сумма обязательной предоплаты заказа (${sign}):`, "5");
+            if(!amount || isNaN(amount)) return;
+
+            const targetSeller = initialSellers.find(s => s.id === currentActiveChatId);
+
+            chatStorage[currentActiveChatId].push({
+                sender: 'payment-status',
+                text: `📜 ВЫСТАВЛЕН СЧЕТ НА ПРЕДОПЛАТУ: ${amount} ${sign}.\nКликните по этой плашке для проведения платежа.\nДедлайн на оплату: 6 часов!`
+            });
+
+            activeInvoices[currentActiveChatId] = {
+                amount: amount,
+                card: targetSeller.card || "Не привязана",
+                timeLeft: 6 * 60 * 60 
+            };
+
+            renderChatMessages();
+        }
+
+        function triggerOrderPayment(chatId) {
+            const invoice = activeInvoices[chatId];
+            if(!invoice) return;
+
+            document.getElementById('payment-modal-amount').innerText = invoice.amount;
+            document.getElementById('payment-modal-card').innerText = invoice.card;
+            
+            document.getElementById('overlay').style.display = 'block';
+            document.getElementById('payment-modal').style.display = 'block';
+        }
+
+        function closePaymentModal() {
+            document.getElementById('overlay').style.display = 'none';
+            document.getElementById('payment-modal').style.display = 'none';
+        }
+
+        function processOrderPayment(method) {
+            const invoice = activeInvoices[currentActiveChatId];
+            const sign = currentCurrency === "UAH" ? "грн" : "$";
+            alert(`[Платеж] Успешная оплата (${invoice.amount} ${sign}) через ${method} отправлена на карту продавца: ${invoice.card}`);
+            
+            delete activeInvoices[currentActiveChatId];
+
+            chatStorage[currentActiveChatId].push({
+                sender: 'payment-status',
+                text: `✅ ОПЛАТА ПОЛУЧЕНА! Заказ принят в работу.`
+            });
+
+            renderChatMessages();
+            closePaymentModal();
+        }
+
+        function updateCalc() {
+            const price = parseInt(document.getElementById('calc-type').value);
+            const qty = parseInt(document.getElementById('calc-qty').value) || 1;
+            document.getElementById('calc-total').innerText = price * qty;
+        }
+
+        function handleRegister(e) {
+            e.preventDefault();
+            const name = document.getElementById('reg-name').value;
+            const email = document.getElementById('reg-email').value;
+            const phone = document.getElementById('reg-phone').value;
+            
+            if(document.getElementById('reg-pass1').value !== document.getElementById('reg-pass2').value) {
+                alert("Ошибка! Пароли не совпадают.");
+                return;
+            }
+
+            isAuthorized = true;
+            myProfileData.name = name;
+            myProfileData.email = email;
+            myProfileData.phone = phone;
+
+            document.getElementById('reg-form').style.display = 'none';
+            document.getElementById('auth-title').innerText = 'Авторизован';
+            document.getElementById('sidebar-logged-in').style.display = 'block';
+            document.getElementById('nav-auth-txt').style.display = 'none';
+            document.getElementById('nav-chats-btn').style.display = 'inline-block';
+            
+            const navAv = document.getElementById('nav-avatar');
+            navAv.src = myProfileData.avatar;
+            navAv.style.display = 'block';
+
+            document.getElementById('profile-display-name').innerText = name;
+            document.getElementById('profile-display-email').innerText = email;
+            document.getElementById('profile-display-phone').innerText = phone;
+            document.getElementById('profile-large-img').src = myProfileData.avatar;
+
+            initialSellers.unshift({
+                id: "my_acc",
+                name: name,
+                region: "Украина",
+                rating: "5.0",
+                orders: 0,
+                avatar: myProfileData.avatar,
+                bio: "Новый креатор платформы VC.",
+                creatorPlus: myProfileData.creatorPlus,
+                card: ""
+            });
+            
+            renderSellers();
+
+            const emailTemplate = `Добро пожаловать в VC, ${name}!\n\nВы успешно создали аккаунт. Добавьте карту в настройках профиля, чтобы клиенты могли делать вам предоплату через систему автоматических счетов.`;
+            document.getElementById('email-text-content').innerText = emailTemplate;
+            document.getElementById('overlay').style.display = 'block';
+            document.getElementById('email-modal').style.display = 'block';
+        }
+
+        function uploadAvatar(event) {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const base64Img = e.target.result;
+                    myProfileData.avatar = base64Img;
+                    document.getElementById('profile-large-img').src = base64Img;
+                    document.getElementById('nav-avatar').src = base64Img;
+                    
+                    const myIndex = initialSellers.findIndex(s => s.id === "my_acc");
+                    if(myIndex !== -1) initialSellers[myIndex].avatar = base64Img;
+                    renderSellers();
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        function saveBio() {
+            myProfileData.bio = document.getElementById('profile-bio').value;
+            const myIndex = initialSellers.findIndex(s => s.id === "my_acc");
+            if(myIndex !== -1) initialSellers[myIndex].bio = myProfileData.bio;
+        }
+
+        function openChatWithSeller(sellerId) {
+            if(!isAuthorized) { alert("Пожалуйста, сначала зарегистрируйтесь!"); return; }
+            currentActiveChatId = sellerId;
+            switchScreen('chats');
+            document.getElementById('invoice-btn').style.display = 'inline-block';
+            
+            if(!chatStorage[sellerId]) {
+                chatStorage[sellerId] = [{ sender: 'incoming', text: "Привет! Давай обсудим детали твоего заказа." }];
+            }
+
+            renderChatMessages();
+            renderChatSidebar();
+        }
+
+        function renderChatSidebar() {
+            const sidebar = document.getElementById('chat-threads-list');
+            sidebar.innerHTML = '<div class="chat-sidebar-header">Диалоги</div>';
+            
+            let hasChats = false;
+            initialSellers.forEach(seller => {
+                if(seller.id === "my_acc" || !chatStorage[seller.id]) return;
+                hasChats = true;
+                const item = document.createElement('div');
+                item.className = `dialogue-item ${currentActiveChatId === seller.id ? 'active' : ''}`;
+                item.onclick = () => {
+                    currentActiveChatId = seller.id;
+                    renderChatSidebar();
+                    renderChatMessages();
+                };
+                item.innerHTML = `
+                    <img src="${seller.avatar}" class="dialogue-avatar" alt="">
+                    <div>
+                        <div style="font-weight:600; color:#fff;">${seller.name}</div>
+                        <div style="font-size:13px; color:var(--text-muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:180px;">
+                            ${chatStorage[seller.id][chatStorage[seller.id].length - 1]?.text || ''}
+                        </div>
+                    </div>
+                `;
+                sidebar.appendChild(item);
+            });
+            
+            if(!hasChats) {
+                sidebar.innerHTML += '<div style="color:var(--text-muted); padding:20px; font-size:14px; text-align:center;">Нет активных бесед.</div>';
+            }
+        }
+
+        function renderChatMessages() {
+            const messagesBox = document.getElementById('chat-messages-box');
+            const currentSeller = initialSellers.find(s => s.id === currentActiveChatId);
+            if (!currentSeller) return;
+
+            document.getElementById('chat-current-name').innerText = currentSeller.name;
+            document.getElementById('chat-current-avatar').src = currentSeller.avatar;
+            document.getElementById('chat-current-avatar').style.display = 'block';
+
+            messagesBox.innerHTML = '';
+            
+            const bioInfo = document.createElement('div');
+            bioInfo.style.cssText = "background:var(--bg-main); padding:12px; font-size:13px; text-align:center; border: 1px solid var(--border-color); margin-bottom:15px; border-radius:8px; color: var(--text-muted);";
+            bioInfo.innerText = `Информация об авторе: ${currentSeller.bio}`;
+            messagesBox.appendChild(bioInfo);
+
+            (chatStorage[currentActiveChatId] || []).forEach(msg => {
+                const div = document.createElement('div');
+                div.className = `msg ${msg.sender}`;
+                
+                if(msg.sender === 'payment-status' && activeInvoices[currentActiveChatId]) {
+                    div.style.cursor = 'pointer';
+                    div.onclick = () => triggerOrderPayment(currentActiveChatId);
+                }
+                
+                div.innerText = msg.text;
+                messagesBox.appendChild(div);
+            });
+            messagesBox.scrollTop = messagesBox.scrollHeight;
+        }
+
+        function sendMessage() {
+            const input = document.getElementById('chat-input-field');
+            const text = input.value.trim();
+            if (!text || !currentActiveChatId) return;
+
+            if(!chatStorage[currentActiveChatId]) chatStorage[currentActiveChatId] = [];
+            chatStorage[currentActiveChatId].push({ sender: 'outgoing', text: text });
+            input.value = '';
+            renderChatMessages();
+            renderChatSidebar();
+        }
+
+        function closeEmailModal() {
+            document.getElementById('overlay').style.display = 'none';
+            document.getElementById('email-modal').style.display = 'none';
+        }
+
+        function logOut() {
+            isAuthorized = false;
+            currentActiveChatId = null;
+            myProfileData = { name: "", email: "", phone: "", bio: "", avatar: defaultAvatar, creatorPlus: false, card: "" };
+            
+            document.getElementById('reg-form').reset();
+            document.getElementById('reg-form').style.display = 'block';
+            document.getElementById('auth-title').innerText = 'Создать профиль';
+            document.getElementById('sidebar-logged-in').style.display = 'none';
+            document.getElementById('nav-auth-txt').style.display = 'inline-block';
+            document.getElementById('nav-chats-btn').style.display = 'none';
+            document.getElementById('nav-avatar').style.display = 'none';
+            document.getElementById('profile-bio').value = '';
+            document.getElementById('author-card-input').value = '';
+            
+            document.getElementById('creator-status-desc').innerText = "Статус не активен. Подключите VIP, чтобы закрепить свои услуги на самом верху каталога.";
+            document.getElementById('buy-premium-btn').style.display = 'inline-block';
+
+            initialSellers = initialSellers.filter(s => s.id !== "my_acc");
+            switchScreen('market');
+        }
+
+        renderSellers();
+        updateCalc();
+        startAutoRefreshTimer();
+    </script>
+</body>
+</html>
