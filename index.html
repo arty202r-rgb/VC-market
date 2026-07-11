@@ -694,6 +694,7 @@
 
     <div class="container">
 
+        <!-- ЭКРАН МАРКЕТПЛЕЙСА -->
         <section id="screen-market" class="page-screen active">
             <div class="hero">
                 <h1>VC // Графика Нового Поколения</h1>
@@ -774,6 +775,7 @@
             </div>
         </section>
 
+        <!-- ЭКРАН ПРОФИЛЯ -->
         <section id="screen-profile" class="page-screen">
             <div class="profile-screen-layout">
                 <div class="profile-main-info">
@@ -788,9 +790,9 @@
                         <p style="color:var(--text-muted);"><b>Email:</b> <span id="profile-display-email">...</span></p>
                         <p style="color:var(--text-muted); margin-bottom:20px;"><b>Телефон:</b> <span id="profile-display-phone">...</span></p>
                         
-                        <div style="background:var(--bg-main); padding:20px; border-radius:12px; border:1px solid var(--border-color); margin-bottom:20px;">
-                            <label style="font-weight:600; color:#fff; display:block; margin-bottom:8px;">💳 Ваша карта для выплат:</label>
-                            <input type="text" id="author-card-input" class="form-control" placeholder="4874 0700...">
+                        <div style="background:var(--bg-card); padding:20px; border-radius:12px; border:1px solid var(--border-color); margin-bottom:20px;">
+                            <label style="font-weight:600; color:#fff; display:block; margin-bottom:8px;">💳 Ваша карта для выплат (Пример):</label>
+                            <input type="text" id="author-card-input" class="form-control" placeholder="4444 5555 6666 7777">
                         </div>
 
                         <label style="font-weight:600;">О себе / Описание услуг:</label>
@@ -813,6 +815,7 @@
             </div>
         </section>
 
+        <!-- ЭКРАН ЧАТОВ -->
         <section id="screen-chats" class="page-screen">
             <div class="chat-container">
                 <div class="chat-sidebar" id="chat-threads-list">
@@ -850,6 +853,7 @@
         <button class="btn-submit" style="width:100%; margin-top:20px;" onclick="closeEmailModal()">Закрыть</button>
     </div>
 
+    <!-- Модалка Предоплаты -->
     <div class="email-modal" id="payment-modal">
         <h3 style="color:var(--accent-premium); font-size:20px;">💳 Обязательный платеж</h3>
         <p style="margin-top:10px; font-size:14px; color:var(--text-muted);"><b style="color:#ef4444;">Внимание: Дедлайн 6 часов!</b> Если транзакция не будет совершена в указанный срок, аккаунт автоматически блокируется.</p>
@@ -864,6 +868,7 @@
         <button class="btn-submit" style="background:transparent; color:var(--text-muted); width:100%; margin-top:10px;" onclick="closePaymentModal()">Отмена</button>
     </div>
 
+    <!-- Модалка Creator+ -->
     <div class="email-modal" id="creator-payment-modal">
         <h3 style="color:var(--accent-premium); font-size:20px;">🌟 Покупка Creator+</h3>
         <p style="margin-top:10px; font-size:14px; color:var(--text-muted);">Стоимость услуги составляет <b id="prem-modal-cost">199 грн</b>. Ваши карточки поднимутся на самый верх списка.</p>
@@ -878,7 +883,7 @@
     </div>
 
     <script>
-        const ADMIN_CARD = "1111 2222 3333 4444"; 
+        const ADMIN_CARD = "4874 0700 1234 5678"; 
         let currentCurrency = "UAH";
 
         const rates = { UAH: 1, USD: 0.025 }; 
@@ -894,7 +899,7 @@
                 rating: "4.9",
                 orders: 42,
                 avatar: defaultAvatar,
-                bio: "Создаю качественный дизайн, аватарки для соцсетей и кликабельные превью.",
+                bio: "Создаю качественный дизайн, аватарки для Roblox/соцсетей и кликабельные превью.",
                 creatorPlus: false,
                 card: "4874 0700 1234 5678"
             }
@@ -1041,7 +1046,7 @@
 
             activeInvoices[currentActiveChatId] = {
                 amount: amount,
-                card: targetSeller.card || "4874 0700 1234 5678",
+                card: targetSeller.card || "4444 5555 6666 7777",
                 timeLeft: 6 * 60 * 60 
             };
 
@@ -1118,7 +1123,7 @@
             document.getElementById('profile-large-img').src = myProfileData.avatar;
 
             const customCard = document.getElementById('author-card-input').value.trim();
-            myProfileData.card = customCard || "4874 0700 1234 5678";
+            myProfileData.card = customCard || "4444 5555 6666 7777";
 
             initialSellers.unshift({
                 id: "my_acc",
@@ -1280,7 +1285,6 @@
             switchScreen('market');
         }
 
-        // Слушатель для сохранения карты в профиле вручную
         document.getElementById('author-card-input').addEventListener('input', function() {
             myProfileData.card = this.value;
             const myIndex = initialSellers.findIndex(s => s.id === "my_acc");
