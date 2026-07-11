@@ -791,7 +791,7 @@
                         <p style="color:var(--text-muted); margin-bottom:20px;"><b>Телефон:</b> <span id="profile-display-phone">...</span></p>
                         
                         <div style="background:var(--bg-card); padding:20px; border-radius:12px; border:1px solid var(--border-color); margin-bottom:20px;">
-                            <label style="font-weight:600; color:#fff; display:block; margin-bottom:8px;">💳 Ваша карта для выплат (Пример):</label>
+                            <label style="font-weight:600; color:#fff; display:block; margin-bottom:8px;">💳 Ваша карта для выплат:</label>
                             <input type="text" id="author-card-input" class="form-control" placeholder="4444 5555 6666 7777">
                         </div>
 
@@ -809,7 +809,7 @@
                 </div>
                 
                 <div style="display:flex; justify-content:space-between; align-items:center; margin-top:40px;">
-                    <span class="rating-badge">★ 5.0 Рейтинг</span>
+                    <span class="rating-badge" id="profile-rating-lbl">★ 1.0 Рейтинг</span>
                     <button class="btn-submit" style="background:#ef4444;" onclick="logOut()">Выйти из системы</button>
                 </div>
             </div>
@@ -828,11 +828,11 @@
                             <img src="" id="chat-current-avatar" class="dialogue-avatar" alt="" style="display:none;">
                             <h3 id="chat-current-name">Выберите чат</h3>
                         </div>
-                        <button id="invoice-btn" class="btn-submit" style="padding:8px 16px; font-size:13px; display:none;" onclick="issueInvoice()">Выставить счет (Предоплата)</button>
+                        <button id="invoice-btn" class="btn-submit" style="padding:8px 16px; font-size:13px; display:none;" onclick="issueInvoice()">Выставить счет</button>
                     </div>
                     
                     <div class="chat-messages" id="chat-messages-box">
-                        <div style="color:var(--text-muted); text-align:center; margin-top:150px;" id="chat-welcome-text">У вас пока нет активных диалогов. Реальные заказчики появятся здесь, когда напишут вам.</div>
+                        <div style="color:var(--text-muted); text-align:center; margin-top:150px;" id="chat-welcome-text">Выберите чат для ведения переговоров по заказам.</div>
                     </div>
                     
                     <div class="chat-input-area">
@@ -853,31 +853,31 @@
         <button class="btn-submit" style="width:100%; margin-top:20px;" onclick="closeEmailModal()">Закрыть</button>
     </div>
 
-    <!-- Модалка Предоплаты -->
+    <!-- Модалка обработки платежа -->
     <div class="email-modal" id="payment-modal">
-        <h3 style="color:var(--accent-premium); font-size:20px;">💳 Обязательный платеж</h3>
-        <p style="margin-top:10px; font-size:14px; color:var(--text-muted);"><b style="color:#ef4444;">Внимание: Дедлайн 6 часов!</b> Если транзакция не будет совершена в указанный срок, аккаунт автоматически блокируется.</p>
+        <h3 style="color:var(--accent-success); font-size:20px; display:flex; align-items:center; gap:8px;">🔒 Secure Marketplace Payment</h3>
+        <p style="margin-top:10px; font-size:14px; color:var(--text-muted);">Проведение платежной транзакции через шлюз защищенных сделок платформы.</p>
         
         <div style="margin:20px 0; background:var(--bg-main); padding:15px; border-radius:10px; border:1px solid var(--border-color);">
-            <p>Сумма к оплате: <b style="color:#fff;" id="payment-modal-amount">0</b> <span class="curr-lbl">грн</span></p>
-            <p style="font-size:13px; color:var(--text-muted); margin-top:5px;">Реквизиты автора: <br><span id="payment-modal-card" style="color:var(--accent-primary); font-family:monospace;">Не указана</span></p>
+            <p style="font-size:15px;">Сумма к списанию: <b style="color:var(--accent-success);" id="payment-modal-amount">0</b> <span class="curr-lbl">грн</span></p>
+            <p style="font-size:13px; color:var(--text-muted); margin-top:8px; border-top:1px solid var(--border-color); padding-top:8px;">Официальные реквизиты получателя: <br><span id="payment-modal-card" style="color:#fff; font-family:monospace; font-size:14px; letter-spacing:1px;">-</span></p>
         </div>
 
-        <button class="btn-submit" style="width:100%;" onclick="processOrderPayment('Card')">Оплатить картой</button>
+        <button class="btn-submit" style="width:100%; background:var(--accent-success);" onclick="processOrderPayment('Карта VISA/Mastercard')">Подтвердить платеж картой</button>
         <button class="gpay-btn" style="width:100%;" onclick="processOrderPayment('Google Pay')">Оплатить через Google Pay</button>
-        <button class="btn-submit" style="background:transparent; color:var(--text-muted); width:100%; margin-top:10px;" onclick="closePaymentModal()">Отмена</button>
+        <button class="btn-submit" style="background:transparent; color:var(--text-muted); width:100%; margin-top:10px;" onclick="closePaymentModal()">Отмена операции</button>
     </div>
 
     <!-- Модалка Creator+ -->
     <div class="email-modal" id="creator-payment-modal">
-        <h3 style="color:var(--accent-premium); font-size:20px;">🌟 Покупка Creator+</h3>
-        <p style="margin-top:10px; font-size:14px; color:var(--text-muted);">Стоимость услуги составляет <b id="prem-modal-cost">199 грн</b>. Ваши карточки поднимутся на самый верх списка.</p>
+        <h3 style="color:var(--accent-premium); font-size:20px;">🌟 Продвижение Creator+</h3>
+        <p style="margin-top:10px; font-size:14px; color:var(--text-muted);">Стоимость активации премиум-закрепления составляет <b id="prem-modal-cost">199 грн</b>.</p>
         
         <div style="margin:20px 0; background:rgba(245, 158, 11, 0.05); border:1px solid var(--accent-premium); padding:15px; border-radius:10px; font-size:13px; color:var(--accent-premium);">
-            Оплата переводится напрямую на единые реквизиты администратора платформы.
+            Оплата переводится в автоматическом режиме на единый расчетный счет администрации маркетплейса VC.
         </div>
 
-        <button class="btn-submit" style="width:100%; background:var(--accent-premium); color:#000;" onclick="processCreatorPremium('Card')">Купить по Карте</button>
+        <button class="btn-submit" style="width:100%; background:var(--accent-premium); color:#000;" onclick="processCreatorPremium('Карта VISA/Mastercard')">Оплатить картой</button>
         <button class="gpay-btn" style="width:100%;" onclick="processCreatorPremium('Google Pay')">Google Pay</button>
         <button class="btn-submit" style="background:transparent; color:var(--text-muted); width:100%; margin-top:10px;" onclick="closeCreatorPaymentModal()">Отмена</button>
     </div>
@@ -891,25 +891,13 @@
 
         const defaultAvatar = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='100' height='100'><rect width='100%' height='100%' fill='%23242b3d'/><text x='50%' y='55%' font-size='40' font-family='sans-serif' fill='%2394a3b8' text-anchor='middle'>👤</text></svg>";
         
-        let initialSellers = [
-            {
-                id: "seller_arty",
-                name: "arty202r-rgb",
-                region: "Украина",
-                rating: "4.9",
-                orders: 42,
-                avatar: defaultAvatar,
-                bio: "Создаю качественный дизайн, аватарки для Roblox/соцсетей и кликабельные превью.",
-                creatorPlus: false,
-                card: "4874 0700 1234 5678"
-            }
-        ];
+        // База пустая по требованию пользователя (без ботов)
+        let initialSellers = [];
         
         const chatStorage = {};
-
         let currentActiveChatId = null;
         let searchQuery = "";
-        let myProfileData = { name: "", email: "", phone: "", bio: "", avatar: defaultAvatar, creatorPlus: false, card: "" };
+        let myProfileData = { name: "", email: "", phone: "", bio: "", avatar: defaultAvatar, creatorPlus: false, card: "", rating: 1.0, orders: 0 };
         let isAuthorized = false;
         
         let timeLeft = 300; 
@@ -955,7 +943,7 @@
             );
 
             if (filteredSellers.length === 0) {
-                listContainer.innerHTML = '<div style="color:var(--text-muted); text-align:center; padding:20px;">Исполнители не найдены.</div>';
+                listContainer.innerHTML = '<div style="color:var(--text-muted); text-align:center; padding:20px;">Исполнители не найдены. Создайте профиль справа, чтобы появиться в списке.</div>';
                 return;
             }
 
@@ -978,7 +966,7 @@
                         </div>
                     </div>
                     <div class="seller-stats">
-                        <span class="rating-badge">${seller.rating} ★</span>
+                        <span class="rating-badge">${seller.rating.toFixed(1)} ★</span>
                         <div class="orders-count">Заказов: ${seller.orders}</div>
                     </div>
                 `;
@@ -1018,11 +1006,10 @@
         }
 
         function processCreatorPremium(method) {
-            const cost = currentCurrency === "UAH" ? "199 грн" : "5 $";
-            alert(`[Транзакция] ${method} успешен.\nСредства отправлены на админ-карту: ${ADMIN_CARD}`);
+            alert(`[Официальный эквайринг] Платеж через ${method} успешно проведен.\nСредства зачислены на расчетный счет.`);
             
             myProfileData.creatorPlus = true;
-            document.getElementById('creator-status-desc').innerText = "VIP Статус АКТИВИРОВАН! Профиль закреплен на вершине маркетплейса VC.";
+            document.getElementById('creator-status-desc').innerText = "ВИП-Статус Creator+ АКТИВИРОВАН! Ваши услуги закреплены вверху каталога маркетплейса.";
             document.getElementById('buy-premium-btn').style.display = 'none';
             
             const myIndex = initialSellers.findIndex(s => s.id === "my_acc");
@@ -1034,20 +1021,19 @@
 
         function issueInvoice() {
             const sign = currentCurrency === "UAH" ? "грн" : "$";
-            const amount = prompt(`Сумма обязательной предоплаты заказа (${sign}):`, "5");
+            const amount = prompt(`Введите сумму официального счета на оплату (${sign}):`, "150");
             if(!amount || isNaN(amount)) return;
 
             const targetSeller = initialSellers.find(s => s.id === currentActiveChatId);
 
             chatStorage[currentActiveChatId].push({
                 sender: 'payment-status',
-                text: `📜 ВЫСТАВЛЕН СЧЕТ НА ПРЕДОПЛАТУ: ${amount} ${sign}.\nКликните по этой плашке для проведения платежа.\nДедлайн на оплату: 6 часов!`
+                text: `📜 СФОРМИРОВАН ОФИЦИАЛЬНЫЙ СЧЕТ НА ОПЛАТУ: ${amount} ${sign}.\nНажмите сюда для перехода к безопасной оплате.`
             });
 
             activeInvoices[currentActiveChatId] = {
                 amount: amount,
-                card: targetSeller.card || "4444 5555 6666 7777",
-                timeLeft: 6 * 60 * 60 
+                card: targetSeller.card || "4444 5555 6666 7777"
             };
 
             renderChatMessages();
@@ -1072,17 +1058,30 @@
         function processOrderPayment(method) {
             const invoice = activeInvoices[currentActiveChatId];
             const sign = currentCurrency === "UAH" ? "грн" : "$";
-            alert(`[Платеж] Успешная оплата (${invoice.amount} ${sign}) через ${method} отправлена на карту продавца: ${invoice.card}`);
+            alert(`[Транзакция] Безопасная оплата (${invoice.amount} ${sign}) через ${method} завершена.\nСредства отправлены на реквизиты: ${invoice.card}`);
             
             delete activeInvoices[currentActiveChatId];
 
             chatStorage[currentActiveChatId].push({
                 sender: 'payment-status',
-                text: `✅ ОПЛАТА ПОЛУЧЕНА! Заказ принят в работу.`
+                text: `✅ ОПЛАТА ЗАФИКСИРОВАНА! Рейтинг исполнителя повышен на +0.1.`
             });
+
+            // Начисление рейтинга при успешной оплате
+            const targetSeller = initialSellers.find(s => s.id === currentActiveChatId);
+            if(targetSeller) {
+                targetSeller.rating += 0.1;
+                targetSeller.orders += 1;
+                if(targetSeller.id === "my_acc") {
+                    myProfileData.rating = targetSeller.rating;
+                    myProfileData.orders = targetSeller.orders;
+                    document.getElementById('profile-rating-lbl').innerText = `★ ${myProfileData.rating.toFixed(1)} Рейтинг`;
+                }
+            }
 
             renderChatMessages();
             closePaymentModal();
+            renderSellers();
         }
 
         function updateCalc() {
@@ -1106,6 +1105,8 @@
             myProfileData.name = name;
             myProfileData.email = email;
             myProfileData.phone = phone;
+            myProfileData.rating = 1.0; // Стартовый рейтинг ровно 1.0
+            myProfileData.orders = 0;
 
             document.getElementById('reg-form').style.display = 'none';
             document.getElementById('auth-title').innerText = 'Авторизован';
@@ -1121,6 +1122,7 @@
             document.getElementById('profile-display-email').innerText = email;
             document.getElementById('profile-display-phone').innerText = phone;
             document.getElementById('profile-large-img').src = myProfileData.avatar;
+            document.getElementById('profile-rating-lbl').innerText = `★ ${myProfileData.rating.toFixed(1)} Рейтинг`;
 
             const customCard = document.getElementById('author-card-input').value.trim();
             myProfileData.card = customCard || "4444 5555 6666 7777";
@@ -1129,17 +1131,17 @@
                 id: "my_acc",
                 name: name,
                 region: "Украина",
-                rating: "5.0",
-                orders: 0,
+                rating: myProfileData.rating,
+                orders: myProfileData.orders,
                 avatar: myProfileData.avatar,
-                bio: "Новый креатор платформы VC.",
+                bio: "Описание услуг пока не заполнено.",
                 creatorPlus: myProfileData.creatorPlus,
                 card: myProfileData.card
             });
             
             renderSellers();
 
-            const emailTemplate = `Добро пожаловать в VC, ${name}!\n\nВы успешно создали аккаунт. Измените карту в настройках профиля при необходимости, чтобы клиенты могли делать вам предоплату через систему автоматических счетов.`;
+            const emailTemplate = `Уважаемый ${name}, добро пожаловать на платформу VC!\n\nПрофиль успешно создан. Ваш стартовый рейтинг: 1.0. Счета на оплату услуг, выставляемые клиентам в чате, обрабатываются через официальный эквайринг с зачислением на указанную вами карту.`;
             document.getElementById('email-text-content').innerText = emailTemplate;
             document.getElementById('overlay').style.display = 'block';
             document.getElementById('email-modal').style.display = 'block';
@@ -1176,7 +1178,7 @@
             document.getElementById('invoice-btn').style.display = 'inline-block';
             
             if(!chatStorage[sellerId]) {
-                chatStorage[sellerId] = [{ sender: 'incoming', text: "Привет! Давай обсудим детали твоего заказа." }];
+                chatStorage[sellerId] = [{ sender: 'incoming', text: "Обсудите условия технического задания и сформируйте счет на оплату." }];
             }
 
             renderChatMessages();
@@ -1211,7 +1213,7 @@
             });
             
             if(!hasChats) {
-                sidebar.innerHTML += '<div style="color:var(--text-muted); padding:20px; font-size:14px; text-align:center;">Нет активных бесед.</div>';
+                sidebar.innerHTML += '<div style="color:var(--text-muted); padding:20px; font-size:14px; text-align:center;">Активные диалоги отсутствуют.</div>';
             }
         }
 
@@ -1228,7 +1230,7 @@
             
             const bioInfo = document.createElement('div');
             bioInfo.style.cssText = "background:var(--bg-main); padding:12px; font-size:13px; text-align:center; border: 1px solid var(--border-color); margin-bottom:15px; border-radius:8px; color: var(--text-muted);";
-            bioInfo.innerText = `Информация об авторе: ${currentSeller.bio}`;
+            bioInfo.innerText = `Карточка исполнителя: ${currentSeller.bio}`;
             messagesBox.appendChild(bioInfo);
 
             (chatStorage[currentActiveChatId] || []).forEach(msg => {
@@ -1266,7 +1268,7 @@
         function logOut() {
             isAuthorized = false;
             currentActiveChatId = null;
-            myProfileData = { name: "", email: "", phone: "", bio: "", avatar: defaultAvatar, creatorPlus: false, card: "" };
+            myProfileData = { name: "", email: "", phone: "", bio: "", avatar: defaultAvatar, creatorPlus: false, card: "", rating: 1.0, orders: 0 };
             
             document.getElementById('reg-form').reset();
             document.getElementById('reg-form').style.display = 'block';
