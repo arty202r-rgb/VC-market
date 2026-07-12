@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VC — Real-Time Production Marketplace</title>
+    <!-- Подключаем клиентские сокеты -->
+    <script src="/socket.io/socket.io.js"></script>
+    <style>
+        :root {
+            --bg-main: #0a0c10;
+            --bg-card: #121620;
+            --bg-card-hover: #1a1f2c;
+            --border-color: #242b3d;
+            --accent-primary: #8b5cf6;
+            --accent-primary-hover: #a78bfa;
+            --accent-success: #10b981;
+            --accent-premium: #f59e0b;
+            --text-main: #f1f5f9;
+            --text-muted: #94a3b8;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; transition: all 0.25s ease; }
+        body { font-family: 'Segoe UI', Roboto, sans-serif; background-color: var(--bg-main); color: var(--text-main); line-height: 1.5; }
+        .container { max-width: 1200px; margin: 0 auto; padding: 0 20px; }
+        header { background-color: rgba(18, 22, 32, 0.8); backdrop-filter: blur(12px); border-bottom: 1px solid var(--border-color); padding: 15px 0; position: sticky; top: 0; z-index: 100; }
+        .header-flex { display: flex; justify-content: space-between; align-items: center; }
+        .logo { font-size: 28px; font-weight: 900; color: #fff; text-decoration: none; letter-spacing: 2px; background: linear-gradient(135deg, #fff, var(--accent-primary)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; cursor: pointer; }
+        nav { display: flex; align-items: center; gap: 25px; }
+        nav a { color: var(--text-muted); text-decoration: none; font-size: 15px; font-weight: 600; cursor: pointer; text-transform: uppercase; }
+        nav a:hover { color: #fff; }
+        .nav-avatar-btn { width: 40px; height: 40px; border-radius: 50%; border: 2px solid var(--accent-primary); object-fit: cover; cursor: pointer; display: none; }
+        .auth-nav-btn { background: linear-gradient(135deg, var(--accent-primary), #6d28d9); color: #fff !important; padding: 8px 18px; font-weight: 600; border-radius: 8px; }
+        .page-screen { display: none; animation: fadeIn 0.4s ease-in-out; }
+        .page-screen.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        
+        .hero { background: radial-gradient(circle at top right, rgba(139, 92, 246, 0.15), transparent), var(--bg-card); border: 1px solid var(--border-color); padding: 60px 30px; text-align: center; margin-bottom: 30px; border-radius: 16px; margin-top: 30px; }
+        .hero h1 { font-size: 46px; color: #fff; margin-bottom: 15px; font-weight: 800; }
+        .hero p { font-size: 18px; color: var(--text-muted); max-width: 700px; margin: 0 auto 40px auto; }
+        .services-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; }
+        .service-card { background: rgba(255, 255, 255, 0.02); border: 1px solid rgba(255, 255, 255, 0.05); padding: 25px; border-radius: 12px; text-align: left; }
+        .service-price { font-size: 18px; font-weight: 700; color: var(--accent-success); }
+        
+        .smart-panel { background-color: var(--bg-card); border: 1px solid var(--border-color); padding: 25px; margin: 30px 0; border-radius: 16px; }
+        .calc-box { display: flex; gap: 15px; align-items: center; flex-wrap: wrap; }
+        .calc-select, .calc-input { font-size: 16px; padding: 12px 16px; border: 1px solid var(--border-color); background: var(--bg-main); color: #fff; border-radius: 10px; outline: none; }
+        .calc-result { font-size: 20px; font-weight: 700; color: #fff; margin-left: auto; padding: 10px 25px; background: rgba(16, 185, 129, 0.1); border: 1px solid var(--accent-success); border-radius: 10px; }
+        
+        .search-input { width: 100%; font-size: 16px; padding: 16px 24px; background: var(--bg-card); border: 1px solid var(--border-color); color: #fff; border-radius: 12px; outline: none; margin-bottom: 25px; }
+        .main-layout { display: flex; gap: 30px; margin-bottom: 60px; }
+        .content-area { flex: 2; }
+        .sidebar { flex: 1; background: var(--bg-card); border: 1px solid var(--border-color); padding: 30px; border-radius: 16px; height: fit-content; }
+        .section-title { font-size: 24px; margin-bottom: 20px; font-weight: 700; display: flex; align-items: center; gap: 10px; }
+        .section-title::before { content: ''; display: inline-block; width: 4px; height: 24px; background: var(--accent-primary); border-radius: 2px; }
+        
+        .seller-card { background: var(--bg-card); border: 1px solid var(--border-color); padding: 20px; margin-bottom: 15px; display: flex; justify-content: space-between; align-items: center; border-radius: 14px; cursor: pointer; }
+        .seller-card:hover { background: var(--bg-card-hover); border-color: rgba(255,255,255,0.15); transform: translateX(4px); }
+        .seller-left { display: flex; align-items: center; gap: 15px; }
+        .seller-avatar { width: 60px; height: 60px; border-radius: 50%; object-fit: cover; border: 2px solid var(--border-color); background-color: var(--bg-main); }
+        .seller-info h3 { font-size: 18px; color: #fff; font-weight: 600; }
+        .seller-stats { text-align: right; }
+        .rating-badge { font-size: 15px; font-weight: 700; color: var(--accent-premium); background: rgba(245, 158, 11, 0.1); padding: 4px 10px; border-radius: 6px; display: inline-block; }
+        .orders-count { font-size: 13px; color: var(--text-muted); margin-top: 5px; }
+        
+        .profile-screen-layout { background: var(--bg-card); border: 1px solid var(--border-color); padding: 40px; margin-top: 30px; border-radius: 20px; }
+        .profile-main-info { display: flex; gap: 40px; border-bottom: 1px solid var(--border-color); padding-bottom: 30px; margin-bottom: 30px; flex-wrap: wrap; }
+        .profile-large-avatar { width: 140px; height: 140px; border-radius: 50%; object-fit: cover; border: 3px solid var(--accent-primary); margin-bottom: 15px; }
+        .profile-bio-textarea { width: 100%; font-size: 15px; padding: 14px; border: 1px solid var(--border-color); background: var(--bg-main); color: #fff; margin-top: 10px; min-height: 100px; border-radius: 10px; outline: none; }
+        
+        .chat-container { display: flex; background: var(--bg-card); border: 1px solid var(--border-color); height: 650px; margin-top: 30px; border-radius: 16px; overflow: hidden; }
+        .chat-sidebar { width: 320px; border-right: 1px solid var(--border-color); display: flex; flex-direction: column; background: rgba(0,0,0,0.15); }
+        .chat-sidebar-header { padding: 24px; font-size: 18px; font-weight: 700; border-bottom: 1px solid var(--border-color); }
+        .dialogue-item { padding: 15px 20px; border-bottom: 1px solid rgba(255,255,255,0.02); cursor: pointer; display: flex; align-items: center; gap: 12px; }
+        .dialogue-item:hover, .dialogue-item.active { background: rgba(255,255,255,0.04); }
+        .dialogue-avatar { width: 44px; height: 44px; border-radius: 50%; object-fit: cover; background: var(--bg-main); }
+        .chat-main { flex: 1; display: flex; flex-direction: column; background: var(--bg-card); }
+        .chat-header { padding: 20px 25px; border-bottom: 1px solid var(--border-color); display: flex; align-items: center; justify-content: space-between; }
+        .chat-messages { flex: 1; padding: 25px; overflow-y: auto; background: rgba(0,0,0,0.2); display: flex; flex-direction: column; gap: 12px; }
+        .msg { max-width: 60%; padding: 12px 18px; border-radius: 14px; font-size: 15px; }
+        .msg.incoming { background: var(--bg-main); border: 1px solid var(--border-color); align-self: flex-start; }
+        .msg.outgoing { background: var(--accent-primary); color: #fff; align-self: flex-end; }
+        .msg.payment-status { max-width: 90%; background: rgba(139, 92, 246, 0.07); border: 1px dashed var(--accent-primary); text-align: center; align-self: center; padding: 15px 25px; border-radius: 12px; cursor: pointer; }
+        
+        .chat-input-area { padding: 20px 25px; border-top: 1px solid var(--border-color); display: flex; gap: 15px; }
+        .chat-input-area input { flex: 1; font-size: 16px; padding: 12px 18px; border: 1px solid var(--border-color); background: var(--bg-main); color: #fff; border-radius: 10px; outline: none; }
+        .form-group { margin-bottom: 18px; }
+        .form-group label { display: block; font-size: 14px; margin-bottom: 6px; color: var(--text-muted); }
+        .form-control { width: 100%; font-size: 15px; padding: 12px 16px; border: 1px solid var(--border-color); background: var(--bg-main); color: #fff; border-radius: 8px; outline: none; }
+        .btn-submit { display: inline-block; background-color: var(--accent-primary); color: #fff; border: none; padding: 12px 24px; font-size: 15px; font-weight: 600; border-radius: 10px; cursor: pointer; text-align: center; }
+        .btn-submit:hover { background-color: var(--accent-primary-hover); transform: translateY(-1px); }
+        
+        .email-modal { display: none; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); background: var(--bg-card); border: 1px solid var(--border-color); padding: 35px; z-index: 1000; max-width: 480px; width: 90%; border-radius: 16px; box-shadow: 0 20px 50px rgba(0,0,0,0.6); }
+        .email-text { background: var(--bg-main); padding: 15px; border-radius: 8px; border-left: 3px solid var(--accent-primary); white-space: pre-line; font-size: 15px; margin-top: 15px; color: var(--text-muted); }
+        .overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(5, 7, 10, 0.8); backdrop-filter: blur(8px); z-index: 999; }
+        .gpay-btn { background-color: #fff; color: #000; border: none; padding: 12px 24px; font-size: 15px; font-weight: 600; border-radius: 10px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px; margin-top: 10px; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="container header-flex">
+            <div class="logo" onclick="switchScreen('market')">VC</div>
+            <nav>
+                <a onclick="switchScreen('market')">Маркет</a>
+                <a onclick="switchScreen('chats')" id="nav-chats-btn" style="display:none;">Сообщения</a>
+                <a href="#account-section" class="auth-nav-btn" id="nav-auth-txt" onclick="switchScreen('market')">Вход</a>
+                <img src="" id="nav-avatar" class="nav-avatar-btn" onclick="switchScreen('profile')" alt="Профиль">
+            </nav>
+        </div>
+    </header>
+
+    <div class="container">
+        <!-- МАРКЕТПЛЕЙС -->
+        <section id="screen-market" class="page-screen active">
+            <div class="hero">
+                <h1>VC // Графика Нового Поколения</h1>
+                <p>Эксклюзивный дизайн напрямую от верифицированных исполнителей системы.</p>
+                <div class="services-grid">
+                    <div class="service-card"><h3>Аватары</h3><div class="service-price">от 150 грн</div></div>
+                    <div class="service-card"><h3>Превью под видео</h3><div class="service-price">от 250 грн</div></div>
+                    <div class="service-card"><h3>Водяные знаки</h3><div class="service-price">от 100 грн</div></div>
+                </div>
+            </div>
+
+            <div class="smart-panel">
+                <h2>Калькулятор заказа:</h2>
+                <div class="calc-box">
+                    <select id="calc-type" class="calc-select" onchange="updateCalc()">
+                        <option value="150">Аватарка</option>
+                        <option value="250">Превью</option>
+                        <option value="100">Водяной знак</option>
+                    </select>
+                    <input type="number" id="calc-qty" class="calc-input" min="1" value="1" oninput="updateCalc()">
+                    <div class="calc-result">Итого: <span id="calc-total">150</span> грн</div>
+                </div>
+            </div>
+
+            <div class="main-layout">
+                <div class="content-area">
+                    <h2 class="section-title">Исполнители VC</h2>
+                    <input type="text" id="search-bar" class="search-input" placeholder="Поиск по имени..." oninput="filterSellers()">
+                    <div id="sellers-list"></div>
+                </div>
+
+                <div class="sidebar" id="account-section">
+                    <h2 class="section-title" id="auth-title">Создать профиль</h2>
+                    <form id="reg-form" onsubmit="handleRegister(event)">
+                        <div class="form-group"><label>Ваш Никнейм</label><input type="text" id="reg-name" class="form-control" required></div>
+                        <div class="form-group"><label>Почта</label><input type="email" id="reg-email" class="form-control" required></div>
+                        <div class="form-group"><label>Телефон</label><input type="tel" id="reg-phone" class="form-control" required></div>
+                        <div class="form-group"><label>Карта для выплат</label><input type="text" id="reg-card" class="form-control" placeholder="4444 5555..."></div>
+                        <button type="submit" class="btn-submit" style="width:100%;">Зарегистрироваться</button>
+                    </form>
+                    <div id="sidebar-logged-in" style="display:none; text-align:center; padding:20px 0;">
+                        <p style="color:var(--accent-success); font-weight:700;">Вы авторизованы!</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ПРОФИЛЬ -->
+        <section id="screen-profile" class="page-screen">
+            <div class="profile-screen-layout">
+                <div class="profile-main-info">
+                    <img src="" id="profile-large-img" class="profile-large-avatar" alt="">
+                    <div style="flex:1;">
+                        <h2 id="profile-display-name">Имя</h2>
+                        <p style="color:var(--text-muted);"><b>Email:</b> <span id="profile-display-email">...</span></p>
+                        <p style="color:var(--text-muted);"><b>Телефон:</b> <span id="profile-display-phone">...</span></p>
+                        <p style="color:var(--text-muted); margin-bottom:15px;"><b>Карта выплат:</b> <span id="profile-display-card">...</span></p>
+                        <textarea id="profile-bio" class="profile-bio-textarea" placeholder="Описание услуг..."></textarea>
+                    </div>
+                </div>
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                    <span class="rating-badge" id="profile-rating-lbl">★ 1.0 Рейтинг</span>
+                    <button class="btn-submit" style="background:#ef4444;" onclick="location.reload()">Выйти</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ЧАТЫ -->
+        <section id="screen-chats" class="page-screen">
+            <div class="chat-container">
+                <div class="chat-sidebar" id="chat-threads-list"></div>
+                <div class="chat-main">
+                    <div class="chat-header">
+                        <h3 id="chat-current-name">Выберите чат</h3>
+                        <button id="invoice-btn" class="btn-submit" style="padding:8px 16px; display:none;" onclick="issueInvoice()">Выставить счет</button>
+                    </div>
+                    <div class="chat-messages" id="chat-messages-box"></div>
+                    <div class="chat-input-area">
+                        <input type="text" id="chat-input-field" placeholder="Сообщение..." onkeydown="if(event.key==='Enter') sendMessage()">
+                        <button class="btn-submit" onclick="sendMessage()">Отправить</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- Модалка шлюза эквайринга -->
+    <div class="overlay" id="overlay" onclick="closePaymentModal()"></div>
+    <div class="email-modal" id="payment-modal">
+        <h3 style="color:var(--accent-success); font-size:20px;">🔒 Secure Marketplace Payment Gateway</h3>
+        <div style="margin:20px 0; background:var(--bg-main); padding:15px; border-radius:10px;">
+            <p>Сумма: <b style="color:var(--accent-success);" id="payment-modal-amount">0</b> грн</p>
+            <p style="font-size:13px; margin-top:8px;">Реквизиты зачисления: <br><span id="payment-modal-card" style="font-family:monospace; color:#fff;">-</span></p>
+        </div>
+        <button class="btn-submit" style="width:100%; background:var(--accent-success);" onclick="processOrderPayment()">Подтвердить списание банком</button>
+    </div>
+
+    <script>
+        const socket = io();
+        let myAccount = null;
+        let sellers = [];
+        let currentChatId = null;
+
+        async function loadSellers() {
+            const res = await fetch('/api/sellers');
+            sellers = await res.json();
+            renderSellers();
+        }
+
+        function switchScreen(id) {
+            document.querySelectorAll('.page-screen').forEach(s => s.classList.remove('active'));
+            document.getElementById('screen-' + id).classList.add('active');
+            if(id === 'chats') renderChatSidebar();
+        }
+
+        function renderSellers() {
+            const list = document.getElementById('sellers-list');
+            list.innerHTML = '';
+            
+            const filtered = sellers.filter(s => s.name.toLowerCase().includes(document.getElementById('search-bar').value.toLowerCase()));
+            
+            if(filtered.length === 0) {
+                list.innerHTML = '<div style="color:var(--text-muted); text-align:center; padding:20px;">Нет активных исполнителей. Станьте первым!</div>';
+                return;
+            }
+
+            filtered.forEach(s => {
+                if(myAccount && s.id === myAccount.id) return; // Себя в списке не показываем
+                const card = document.createElement('div');
+                card.className = 'seller-card';
+                card.onclick = () => openChat(s.id);
+                card.innerHTML = `
+                    <div class="seller-left">
+                        <img src="${s.avatar}" class="seller-avatar">
+                        <div class="seller-info"><h3>${s.name}</h3></div>
+                    </div>
+                    <div class="seller-stats">
+                        <span class="rating-badge">${s.rating.toFixed(1)} ★</span>
+                        <div class="orders-count">Заказов: ${s.orders}</div>
+                    </div>`;
+                list.appendChild(card);
+            });
+        }
+
+        function filterSellers() { renderSellers(); }
+
+        async function handleRegister(e) {
+            e.preventDefault();
+            const data = {
+                name: document.getElementById('reg-name').value,
+                email: document.getElementById('reg-email').value,
+                phone: document.getElementById('reg-phone').value,
+                card: document.getElementById('reg-card').value
+            };
+
+            const res = await fetch('/api/register', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify(data)
+            });
+
+            if(!res.ok) { alert("Ошибка при регистрации"); return; }
+            
+            myAccount = await res.json();
+            
+            document.getElementById('reg-form').style.display = 'none';
+            document.getElementById('sidebar-logged-in').style.display = 'block';
+            document.getElementById('nav-auth-txt').style.display = 'none';
+            document.getElementById('nav-chats-btn').style.display = 'inline-block';
+            
+            const navAv
